@@ -21,7 +21,7 @@ A web-based implementation of the popular social deduction game [Spyfall](https:
 | Backend | Node.js, Express |
 | Real-time | Socket.IO v2 |
 | Frontend | Vanilla HTML, CSS, JavaScript |
-| Backend hosting | [Railway](https://railway.app) |
+| Backend hosting | Self-hosted (systemd + Caddy) |
 | Frontend hosting | GitHub Pages |
 | Domain | Cloudflare |
 
@@ -30,7 +30,7 @@ A web-based implementation of the popular social deduction game [Spyfall](https:
 The project uses a split deployment:
 
 - **Frontend** — static files served via GitHub Pages from the `/docs` directory, available at `spyfall.dannyoppenheimer.com`
-- **Backend** — Node.js/Socket.IO server hosted on Railway at `spyfall-production-5f2b.up.railway.app`, handles all game logic and real-time communication
+- **Backend** — Node.js/Socket.IO server self-hosted behind Caddy at `spyfall-api.dannyoppenheimer.com`, handles all game logic and real-time communication. See `deploy/` for the systemd unit, Caddy config and setup script (`sudo bash deploy/setup.sh`).
 
 ## Running Locally
 
@@ -45,7 +45,7 @@ npm start
 
 The server starts on port 3000 by default. Open `http://localhost:3000` in your browser.
 
-Note: when running locally the frontend JS files point to the production Railway backend. To use a local backend, update the `io(...)` URL in `docs/create_room.js`, `docs/join_room.js`, and `docs/game_room.js` to `http://localhost:3000`.
+When opened via `localhost`, the frontend connects to the local server automatically. Server settings can be overridden with the `PORT`, `HOST`, `BACKEND_URL` and `FRONTEND_ORIGIN` environment variables.
 
 ## Issues & Suggestions
 

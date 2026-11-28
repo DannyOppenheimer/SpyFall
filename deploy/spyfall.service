@@ -1,0 +1,30 @@
+[Unit]
+Description=SpyFall game server (Node.js / Socket.IO)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=danny
+Group=danny
+WorkingDirectory=/home/danny/SpyFall
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=BACKEND_URL=https://spyfall-api.dannyoppenheimer.com
+Environment=FRONTEND_ORIGIN=https://spyfall.dannyoppenheimer.com
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target

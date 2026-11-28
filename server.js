@@ -2,6 +2,11 @@ const express = require('express');
 const http = require('http');
 const app = express();
 
+// Public URL of this backend (used in CSP) and the frontend origin allowed to connect via Socket.IO
+const BACKEND_URL = process.env.BACKEND_URL || 'https://spyfall-api.dannyoppenheimer.com';
+const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'https://spyfall.dannyoppenheimer.com';
+const BACKEND_WS_URL = BACKEND_URL.replace(/^http/, 'ws');
+
 const helmet = require('helmet');
 const serve_static = require('serve-static');
 const compression = require('compression');
@@ -9,8 +14,8 @@ app.use(helmet({
 	contentSecurityPolicy: {
 		directives: {
 			...helmet.contentSecurityPolicy.getDefaultDirectives(),
-			"script-src": ["'self'", "https://spyfall-production-5f2b.up.railway.app"],
-			"connect-src": ["'self'", "https://spyfall-production-5f2b.up.railway.app", "wss://spyfall-production-5f2b.up.railway.app"]
+			"script-src": ["'self'", BACKEND_URL],
+			"connect-src": ["'self'", BACKEND_URL, BACKEND_WS_URL]
 		}
 	}
 }));
@@ -28,9 +33,10 @@ const json3 = JSON.parse(fs.readFileSync('./Storage/custom_1.json', 'utf-8'));
 
 const server = http.createServer(app);
 const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 
-server.listen(PORT, () => {
-	console.log(`Server listening on port ${PORT}`);
+server.listen(PORT, HOST, () => {
+	console.log(`Server listening on ${HOST}:${PORT}`);
 });
 
 // feeding our app the folder containing all of our frontend pages
@@ -45,7 +51,7 @@ app.use(
 const io = socket(server, {
 	cookie: false,
 	cors: {
-		origin: 'https://spyfall.dannyoppenheimer.com',
+		origin: FRONTEND_ORIGIN,
 		methods: ['GET', 'POST']
 	}
 });
